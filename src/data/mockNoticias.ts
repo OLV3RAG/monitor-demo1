@@ -10,7 +10,7 @@ export const PERFIL_MONITOREADO: PerfilMonitoreado = {
   nombre: 'Alejandro Mendoza',
   cargo: 'Presidencia Municipal · Rumbo a 2026',
   ciclo: '2026',
-  frecuenciaActualizacion: 'Actualización automática cada 30 min',
+  frecuenciaActualizacion: 'Actualización automática cada 20 minutos',
 };
 
 export const FUENTES_DISPONIBLES: FuenteNoticia[] = [

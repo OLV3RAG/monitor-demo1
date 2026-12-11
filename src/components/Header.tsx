@@ -79,7 +79,7 @@ export function Header({
               <span aria-hidden="true" className="text-slate-300 dark:text-zinc-700">
                 ·
               </span>
-              <span>Actualización automática cada 30 min</span>
+              <span>Actualización automática cada 20 minutos</span>
               <span aria-hidden="true" className="text-slate-300 dark:text-zinc-700">
                 ·
               </span>
