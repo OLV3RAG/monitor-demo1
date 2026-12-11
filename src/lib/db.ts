@@ -1,0 +1,19 @@
+import { createClient, type Client } from '@libsql/client';
+
+let client: Client | null = null;
+
+export function getDb(): Client {
+  if (client) {
+    return client;
+  }
+
+  const url = process.env.TURSO_DATABASE_URL?.trim();
+  const authToken = process.env.TURSO_AUTH_TOKEN?.trim();
+
+  if (!url || !authToken) {
+    throw new Error('Faltan TURSO_DATABASE_URL o TURSO_AUTH_TOKEN.');
+  }
+
+  client = createClient({ url, authToken });
+  return client;
+}
