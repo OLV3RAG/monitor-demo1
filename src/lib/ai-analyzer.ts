@@ -10,7 +10,7 @@ import {
 } from '../config/monitor.config';
 import type { NoticiaCruda } from './scraper';
 
-const MODEL = 'gemini-2.5-flash';
+const MODEL = 'gemini-3.5-flash-lite';
 const MAX_LOTE = 20;
 
 const CATEGORIAS = [

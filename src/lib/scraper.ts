@@ -17,7 +17,7 @@ export interface NoticiaCruda {
 }
 
 const ETIQUETA_PROPIA = ' · Contenido propio';
-const MODEL = 'gemini-2.5-flash';
+const MODEL = 'gemini-3.5-flash-lite';
 
 const parser = new Parser({
   timeout: 15000,
