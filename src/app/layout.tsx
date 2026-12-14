@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { IBM_Plex_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { PROFILE_CONFIG } from '../config/monitor.config';
 import './globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -17,11 +18,11 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Monitor Político · Alejandro Mendoza · 2026',
+  title: PROFILE_CONFIG.titulo,
   description:
     'Plataforma ejecutiva de monitoreo de reputación política y análisis mediático en tiempo real con semáforo de sentimiento IA, alertas críticas y reportes ejecutivos.',
   openGraph: {
-    title: 'Monitor Político · Alejandro Mendoza · 2026',
+    title: PROFILE_CONFIG.titulo,
     description:
       'Radar de reputación mediática en tiempo real con alertas críticas, resumen ejecutivo IA y distribución por categoría.',
     type: 'website',

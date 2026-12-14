@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { SOURCES } from '@/config/monitor.config';
+import { fuentesVisibles } from '@/config/monitor.config';
 import { getDb } from '@/lib/db';
 import type {
   AnalisisIA,
@@ -173,7 +173,7 @@ export async function GET(): Promise<NextResponse> {
       noticias,
       resumenEjecutivo,
       ultimaActualizacion,
-      totalFuentes: SOURCES.length,
+      totalFuentes: fuentesVisibles().length,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'No se pudieron leer las noticias.';

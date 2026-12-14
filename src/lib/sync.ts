@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { analizarNoticias, generarResumenEjecutivo, type NoticiaParaResumen } from './ai-analyzer';
 import { getDb } from './db';
-import { recolectarNoticias, type NoticiaCruda } from './scraper';
+import { coincideConExclusion, recolectarNoticias, type NoticiaCruda } from './scraper';
 import { enviarAlertaTelegram } from './telegram';
 
 const MAX_NUEVAS = 20;
@@ -100,7 +100,7 @@ async function hayResumenGuardado(): Promise<boolean> {
 }
 
 export async function runSync(): Promise<SyncSummary> {
-  const recolectadas = await recolectarNoticias();
+  const recolectadas = (await recolectarNoticias()).filter((noticia) => !coincideConExclusion(noticia));
   const existentes = await urlsExistentes(recolectadas.map((noticia) => noticia.url));
   const pendientes = recolectadas
     .filter((noticia) => !existentes.has(noticia.url))

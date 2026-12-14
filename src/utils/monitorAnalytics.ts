@@ -47,7 +47,11 @@ export function filterNoticias(noticias: Noticia[], filtro: FiltroActivo): Notic
       return false;
     }
 
-    if (filtro.fuente !== 'todas' && noticia.fuente !== filtro.fuente) {
+    if (
+      filtro.fuente !== 'todas' &&
+      noticia.fuente !== filtro.fuente &&
+      !noticia.fuente.startsWith(`${filtro.fuente} ·`)
+    ) {
       return false;
     }
 

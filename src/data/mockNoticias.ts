@@ -7,8 +7,8 @@ import type {
 } from '../types';
 
 export const PERFIL_MONITOREADO: PerfilMonitoreado = {
-  nombre: 'Alejandro Mendoza',
-  cargo: 'Presidencia Municipal · Rumbo a 2026',
+  nombre: 'Víctor Hugo Romo de Vivar',
+  cargo: 'Diputado Local · Distrito 5 (Morena) · Miguel Hidalgo / Azcapotzalco',
   ciclo: '2026',
   frecuenciaActualizacion: 'Actualización automática cada 20 minutos',
 };
@@ -50,7 +50,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
     titular:
       'Regidores de oposición exigen auditoría urgente por presunto sobrecosto en licitación de luminarias LED',
     extracto:
-      'Integrantes del Cabildo solicitaron ante la Sindicatura revisar el fallo de 84 millones de pesos adjudicado la semana pasada; señalaron directamente a la administración de Alejandro Mendoza por falta de anexos técnicos públicos.',
+      'Integrantes del Cabildo solicitaron ante la Sindicatura revisar el fallo de 84 millones de pesos adjudicado la semana pasada; señalaron directamente a la administración de Víctor Hugo Romo de Vivar por falta de anexos técnicos públicos.',
     fuente: 'El Diario',
     categoria: 'Política Local',
     fechaISO: '2026-12-10T13:42:00-07:00',
@@ -73,13 +73,13 @@ export const MOCK_NOTICIAS: Noticia[] = [
       audienciaClave: 'Líderes de opinión, empresarios locales y círculos políticos',
       recomendacionTactica:
         'Emitir postura técnica desde Tesorería y Oficialía Mayor en menos de 2 horas con acceso público al dictamen de costos y ahorro energético proyectado.',
-      entidadesDetectadas: ['Alejandro Mendoza', 'Cabildo Municipal', 'Sindicatura'],
+      entidadesDetectadas: ['Víctor Hugo Romo de Vivar', 'Cabildo Municipal', 'Sindicatura'],
     },
   },
   {
     id: 'not-002',
     titular:
-      'Arranca Alejandro Mendoza pavimentación hidráulica en corredor industrial norte con inversión de 145 mdp',
+      'Arranca Víctor Hugo Romo de Vivar pavimentación hidráulica en corredor industrial norte con inversión de 145 mdp',
     extracto:
       'Con la presencia de directivos de parques industriales y vecinos del sector, el alcalde encabezó el banderazo de rehabilitación de 6.8 kilómetros de concreto hidráulico que beneficiarán a más de 32 mil traslados diarios.',
     fuente: 'El Heraldo',
@@ -100,7 +100,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
       audienciaClave: 'Sector industrial, trabajadores de zona norte y ciudadanía general',
       recomendacionTactica:
         'Amplificar fragmento audiovisual con testimonios de operadores de transporte y publicar mapa de rutas alternas.',
-      entidadesDetectadas: ['Alejandro Mendoza', 'Asociación de Parques Industriales'],
+      entidadesDetectadas: ['Víctor Hugo Romo de Vivar', 'Asociación de Parques Industriales'],
     },
   },
   {
@@ -131,7 +131,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
       audienciaClave: 'Habitantes de colonias del sur, automovilistas y pequeños comerciantes',
       recomendacionTactica:
         'Desplegar mesa de diálogo inmediata en sitio con Obras Públicas, comprometer horario nocturno de maquinaria y anunciar fecha firme de reapertura.',
-      entidadesDetectadas: ['Dirección de Obras Públicas', 'Alejandro Mendoza', 'Zona Sur'],
+      entidadesDetectadas: ['Dirección de Obras Públicas', 'Víctor Hugo Romo de Vivar', 'Zona Sur'],
     },
   },
   {
@@ -189,7 +189,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
       audienciaClave: 'Ciudadanía urbana, comités vecinales y medios estatales',
       recomendacionTactica:
         'Vincular la asignación de 8 de estas nuevas unidades al operativo preventivo del corredor gastronómico.',
-      entidadesDetectadas: ['Alejandro Mendoza', 'Dirección de Seguridad Pública'],
+      entidadesDetectadas: ['Víctor Hugo Romo de Vivar', 'Dirección de Seguridad Pública'],
     },
   },
   {
@@ -197,7 +197,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
     titular:
       'Aprueba Cabildo presupuesto de egresos 2027 sin incremento a tasas del impuesto predial',
     extracto:
-      'Con votación mayoritaria en sesión ordinaria, el cuerpo edilicio avaló el proyecto financiero presentado por Alejandro Mendoza que prioriza infraestructura vial, agua y programas de apoyo escolar.',
+      'Con votación mayoritaria en sesión ordinaria, el cuerpo edilicio avaló el proyecto financiero presentado por Víctor Hugo Romo de Vivar que prioriza infraestructura vial, agua y programas de apoyo escolar.',
     fuente: 'El Heraldo',
     categoria: 'Política Local',
     fechaISO: '2026-12-10T06:00:00-07:00',
@@ -216,7 +216,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
       audienciaClave: 'Contribuyentes, analistas políticos y sector inmobiliario',
       recomendacionTactica:
         'Destacar en gráficos simples los tres rubros con mayor crecimiento presupuestal y mantener mensaje de cero nuevos impuestos.',
-      entidadesDetectadas: ['Alejandro Mendoza', 'Ayuntamiento', 'Tesorería Municipal'],
+      entidadesDetectadas: ['Víctor Hugo Romo de Vivar', 'Ayuntamiento', 'Tesorería Municipal'],
     },
   },
   {
@@ -243,7 +243,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
       audienciaClave: 'Emprendedores, inversionistas y cámaras de comercio',
       recomendacionTactica:
         'Compartir el respaldo en LinkedIn y vocerías económicas enfatizando empleos formales generados.',
-      entidadesDetectadas: ['Consejo Coordinador Empresarial', 'Alejandro Mendoza'],
+      entidadesDetectadas: ['Consejo Coordinador Empresarial', 'Víctor Hugo Romo de Vivar'],
     },
   },
   {
@@ -278,7 +278,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
     titular:
       'Supera programa de becas universitarias los 8,500 estudiantes beneficiados en el ciclo actual',
     extracto:
-      'Durante la ceremonia de entrega encabezada por Alejandro Mendoza, familias de seis universidades públicas recibieron el respaldo económico semestral orientado a reducir la deserción académica.',
+      'Durante la ceremonia de entrega encabezada por Víctor Hugo Romo de Vivar, familias de seis universidades públicas recibieron el respaldo económico semestral orientado a reducir la deserción académica.',
     fuente: 'Omnia',
     categoria: 'Gestión Social',
     fechaISO: '2026-12-09T10:00:00-07:00',
@@ -297,7 +297,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
       audienciaClave: 'Estudiantes universitarios, padres de familia y comunidad educativa',
       recomendacionTactica:
         'Producir piezas testimoniales breves con beneficiarios de primera generación universitaria.',
-      entidadesDetectadas: ['Alejandro Mendoza', 'Dirección de Desarrollo Humano'],
+      entidadesDetectadas: ['Víctor Hugo Romo de Vivar', 'Dirección de Desarrollo Humano'],
     },
   },
   {
@@ -324,7 +324,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
       audienciaClave: 'Actores políticos estatales y usuarios de transporte público',
       recomendacionTactica:
         'Dar seguimiento cuando exista convenio firmado para capitalizar el anuncio conjunto.',
-      entidadesDetectadas: ['Congreso del Estado', 'Alejandro Mendoza'],
+      entidadesDetectadas: ['Congreso del Estado', 'Víctor Hugo Romo de Vivar'],
     },
   },
   {
@@ -332,7 +332,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
     titular:
       'Confirma firma aeroespacial ampliación de planta con 1,200 nuevos empleos técnicos en la ciudad',
     extracto:
-      'Directivos internacionales reconocieron la certeza jurídica y la coordinación con el equipo económico de Alejandro Mendoza para concretar una inversión superior a 65 millones de dólares.',
+      'Directivos internacionales reconocieron la certeza jurídica y la coordinación con el equipo económico de Víctor Hugo Romo de Vivar para concretar una inversión superior a 65 millones de dólares.',
     fuente: 'Google News',
     categoria: 'Economía',
     fechaISO: '2026-12-08T14:00:00-07:00',
@@ -351,7 +351,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
       audienciaClave: 'Inversionistas nacionales, medios financieros y profesionistas',
       recomendacionTactica:
         'Incluir esta cifra como eje en informes trimestrales y entrevistas de cierre de año.',
-      entidadesDetectadas: ['Alejandro Mendoza', 'Clúster Aeroespacial'],
+      entidadesDetectadas: ['Víctor Hugo Romo de Vivar', 'Clúster Aeroespacial'],
     },
   },
   {
@@ -386,7 +386,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
     titular:
       'Disminuye 18% el tiempo promedio de respuesta al 911 tras integración de botones de pánico vecinales',
     extracto:
-      'El reporte mensual del observatorio ciudadano validó la reducción en tiempos de arribo policial en colonias conectadas al sistema de alertas inteligentes promovido por Alejandro Mendoza.',
+      'El reporte mensual del observatorio ciudadano validó la reducción en tiempos de arribo policial en colonias conectadas al sistema de alertas inteligentes promovido por Víctor Hugo Romo de Vivar.',
     fuente: 'El Heraldo',
     categoria: 'Seguridad',
     fechaISO: '2026-12-06T14:00:00-07:00',
@@ -405,7 +405,7 @@ export const MOCK_NOTICIAS: Noticia[] = [
       audienciaClave: 'Comités de vecinos, analistas de seguridad y opinión pública',
       recomendacionTactica:
         'Utilizar este dato validado en vocerías cuando se responda a cuestionamientos sobre seguridad comercial.',
-      entidadesDetectadas: ['Observatorio Ciudadano', 'Alejandro Mendoza', '911'],
+      entidadesDetectadas: ['Observatorio Ciudadano', 'Víctor Hugo Romo de Vivar', '911'],
     },
   },
   {

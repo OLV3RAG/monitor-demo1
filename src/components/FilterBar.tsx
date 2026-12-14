@@ -1,5 +1,5 @@
 import { AlertTriangle, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
-import { SOURCES } from '../config/monitor.config';
+import { fuentesVisibles } from '../config/monitor.config';
 import { CATEGORIAS_DISPONIBLES } from '../data/mockNoticias';
 import type {
   CategoriaNoticia,
@@ -91,9 +91,9 @@ export function FilterBar({
               className="h-10 w-full appearance-none rounded-lg border border-slate-200 bg-white pr-9 pl-3.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 focus:border-slate-400 focus:outline-none sm:min-w-[170px] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-700 dark:focus:border-zinc-600"
             >
               <option value="todas">Fuente: Todas</option>
-              {SOURCES.map((source) => (
-                <option key={source.id} value={source.nombre}>
-                  {source.nombre}
+              {fuentesVisibles().map((fuente) => (
+                <option key={fuente} value={fuente}>
+                  {fuente}
                 </option>
               ))}
             </select>

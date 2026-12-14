@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { sincronizarMonitor } from '../app/actions';
-import { SOURCES } from '../config/monitor.config';
+import { fuentesVisibles } from '../config/monitor.config';
 import type {
   CategoriaNoticia,
   FiltroActivo,
@@ -84,7 +84,7 @@ export function MonitorApp() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [noticias, setNoticias] = useState<Noticia[]>([]);
   const [resumen, setResumen] = useState<ResumenEjecutivo | null>(null);
-  const [totalFuentes, setTotalFuentes] = useState(SOURCES.length);
+  const [totalFuentes, setTotalFuentes] = useState(fuentesVisibles().length);
   const [lastUpdatedLabel, setLastUpdatedLabel] = useState('Cargando…');
   const [selectedNoticia, setSelectedNoticia] = useState<Noticia | null>(null);
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
@@ -123,7 +123,7 @@ export function MonitorApp() {
     }
     setNoticias(payload.noticias ?? []);
     setResumen(payload.resumenEjecutivo);
-    setTotalFuentes(payload.totalFuentes || SOURCES.length);
+    setTotalFuentes(payload.totalFuentes || fuentesVisibles().length);
     setLastUpdatedLabel(etiquetaActualizacion(payload.ultimaActualizacion));
     setStatus('ready');
     setLoadError(null);
@@ -164,9 +164,11 @@ export function MonitorApp() {
 
   const fuentesGlobal = useMemo(
     () =>
-      SOURCES.map((source) => ({
-        fuente: source.nombre as FuenteNoticia,
-        count: noticias.filter((noticia) => noticia.fuente === source.nombre).length,
+      fuentesVisibles().map((nombre) => ({
+        fuente: nombre as FuenteNoticia,
+        count: noticias.filter(
+          (noticia) => noticia.fuente === nombre || noticia.fuente.startsWith(`${nombre} ·`)
+        ).length,
         enLinea: true,
       })).sort((a, b) => b.count - a.count || a.fuente.localeCompare(b.fuente)),
     [noticias]

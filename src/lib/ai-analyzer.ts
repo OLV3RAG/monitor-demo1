@@ -1,5 +1,13 @@
 import { GoogleGenAI, Type, type Schema } from '@google/genai';
-import { PROFILE_CONFIG } from '../config/monitor.config';
+import {
+  ALERTAS_PRIORITARIAS,
+  CRITICAS,
+  PALABRAS_CAMPANA,
+  PALABRAS_CIUDAD,
+  PALABRAS_POLITICA,
+  POSITIVAS,
+  PROFILE_CONFIG,
+} from '../config/monitor.config';
 import type { NoticiaCruda } from './scraper';
 
 const MODEL = 'gemini-2.5-flash';
@@ -132,6 +140,15 @@ function normalizeSentimiento(value: unknown): SentimientoIA {
   return 'neutral';
 }
 
+function sinAcentos(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function terminoPrioritario(noticia: NoticiaCruda): string | null {
+  const texto = sinAcentos(`${noticia.titulo}\n${noticia.extracto}\n${noticia.fuente}`);
+  return ALERTAS_PRIORITARIAS.find((termino) => texto.includes(sinAcentos(termino))) ?? null;
+}
+
 function normalizeCategoria(value: unknown): string {
   const text = asString(value);
   return (CATEGORIAS as readonly string[]).includes(text) ? text : 'General';
@@ -203,8 +220,19 @@ export async function analizarNoticias(noticias: NoticiaCruda[]): Promise<Notici
 
   const prompt = [
     `Eres el analista de reputación del monitor de ${PROFILE_CONFIG.nombre} (${PROFILE_CONFIG.cargo}).`,
+    `${PROFILE_CONFIG.nombre} es diputado local de Morena por el Distrito 5 de la CDMX, referente en Miguel Hidalgo y Azcapotzalco.`,
+    `Tiene choques políticos frecuentes con Mauricio Tabe, alcalde panista de Miguel Hidalgo, y cercanía con Ulises Labrador y Clara Brugada.`,
+    `Actores de contexto: ${PROFILE_CONFIG.actoresContexto.join(', ')}.`,
+    `Temas de campaña: ${PALABRAS_CAMPANA.join('; ')}.`,
+    `Temas de ciudad: ${PALABRAS_CIUDAD.join('; ')}.`,
+    `Temas políticos: ${PALABRAS_POLITICA.join('; ')}.`,
+    `Señales de tono crítico: ${CRITICAS.join(', ')}.`,
+    `Señales de tono positivo: ${POSITIVAS.join(', ')}.`,
+    'Si la fuente termina en "Contenido propio", es una publicación de sus perfiles o una columna firmada por él, no prensa orgánica.',
     'Clasifica cada noticia y responde solo con el JSON del esquema.',
-    'es_alerta es true únicamente ante crisis, escándalo, acusación grave o ataque directo.',
+    'es_alerta es true ante crisis, escándalo, acusación grave o ataque directo.',
+    `Marca es_alerta true, con prioridad de alerta crítica, si la mención se relaciona con: ${ALERTAS_PRIORITARIAS.join(', ')}.`,
+    'Esas alertas incluyen TECDMX, sentencias, medidas cautelares, Moliere 88, acusaciones de corrupción y violencia política.',
     'Si no es alerta, motivo_alerta debe ser null.',
     'resumen_ia: 1 o 2 líneas. palabras_clave: términos detectados.',
     'Conserva la url exactamente como viene.',
@@ -226,6 +254,14 @@ export async function analizarNoticias(noticias: NoticiaCruda[]): Promise<Notici
   return lote.map((noticia, index) => {
     const match = byUrl.get(noticia.url) ?? rows[index];
     const analisis = normalizeAnalisis(match, noticia);
+    const prioritario = terminoPrioritario(noticia);
+    if (prioritario) {
+      analisis.es_alerta = true;
+      analisis.motivo_alerta = analisis.motivo_alerta || `Alerta prioritaria: ${prioritario}.`;
+    }
+    if (noticia.fuente.endsWith('Contenido propio') && !analisis.palabras_clave.includes('Contenido propio')) {
+      analisis.palabras_clave = ['Contenido propio', ...analisis.palabras_clave];
+    }
     return { ...noticia, ...analisis, url: noticia.url };
   });
 }
@@ -234,7 +270,8 @@ export async function generarResumenEjecutivo(
   noticiasRecientes: NoticiaParaResumen[]
 ): Promise<ResumenEjecutivoIA> {
   const prompt = [
-    `Redacta el corte ejecutivo de las últimas 24 horas para ${PROFILE_CONFIG.nombre}.`,
+    `Redacta el corte ejecutivo de las últimas 24 horas para ${PROFILE_CONFIG.nombre}, diputado de Morena por el Distrito 5 (Miguel Hidalgo / Azcapotzalco).`,
+    'Distingue prensa orgánica de contenido propio y destaca choques con Mauricio Tabe o menciones de TECDMX, Moliere 88 y procesos legales.',
     'panorama_general: 3 líneas. puntos_clave: 3 o 4 viñetas. recomendacion: 1 línea.',
     'Si no hay noticias, dilo con claridad y recomienda mantener el monitoreo.',
     JSON.stringify(noticiasRecientes),
