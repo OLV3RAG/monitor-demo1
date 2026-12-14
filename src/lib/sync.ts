@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { analizarNoticias, generarResumenEjecutivo, type NoticiaParaResumen } from './ai-analyzer';
 import { getDb } from './db';
-import { coincideConExclusion, recolectarNoticias, type NoticiaCruda } from './scraper';
+import { coincideConExclusion, esRelevante, recolectarNoticias, type NoticiaCruda } from './scraper';
 import { enviarAlertaTelegram } from './telegram';
 
 const MAX_NUEVAS = 20;
@@ -99,8 +99,36 @@ async function hayResumenGuardado(): Promise<boolean> {
   return Number(result.rows[0]?.total ?? 0) > 0;
 }
 
+function noticiaAprobable(noticia: NoticiaCruda): boolean {
+  return !coincideConExclusion(noticia) && esRelevante(noticia);
+}
+
+export async function vaciarMonitor(): Promise<{ noticias: number; resumenes: number }> {
+  const db = getDb();
+  const noticias = await db.execute('select count(*) as total from noticias');
+  const resumenes = await db.execute('select count(*) as total from resumenes_ejecutivos');
+  await db.execute('delete from noticias');
+  await db.execute('delete from resumenes_ejecutivos');
+  return {
+    noticias: Number(noticias.rows[0]?.total ?? 0),
+    resumenes: Number(resumenes.rows[0]?.total ?? 0),
+  };
+}
+
+export async function reiniciarMonitor(): Promise<
+  SyncSummary & { eliminadas: number; resumenesEliminados: number }
+> {
+  const vacio = await vaciarMonitor();
+  const summary = await runSync();
+  return {
+    ...summary,
+    eliminadas: vacio.noticias,
+    resumenesEliminados: vacio.resumenes,
+  };
+}
+
 export async function runSync(): Promise<SyncSummary> {
-  const recolectadas = (await recolectarNoticias()).filter((noticia) => !coincideConExclusion(noticia));
+  const recolectadas = (await recolectarNoticias()).filter(noticiaAprobable);
   const existentes = await urlsExistentes(recolectadas.map((noticia) => noticia.url));
   const pendientes = recolectadas
     .filter((noticia) => !existentes.has(noticia.url))
@@ -108,8 +136,13 @@ export async function runSync(): Promise<SyncSummary> {
   const analizadas = await analizarNoticias(pendientes);
 
   let alertasEnviadas = 0;
+  let nuevas = 0;
 
   for (const noticia of analizadas) {
+    if (!noticiaAprobable(noticia)) {
+      continue;
+    }
+    nuevas += 1;
     const id = await guardarNoticia(noticia);
     if (!noticia.es_alerta) {
       continue;
@@ -153,7 +186,7 @@ export async function runSync(): Promise<SyncSummary> {
 
   return {
     encontradas: recolectadas.length,
-    nuevas: analizadas.length,
+    nuevas,
     alertasEnviadas,
   };
 }

@@ -2,7 +2,10 @@ import { GoogleGenAI, type GroundingMetadata } from '@google/genai';
 import Parser from 'rss-parser';
 import {
   EXCLUSIONES,
-  KEYWORDS,
+  PALABRAS_CAMPANA,
+  PALABRAS_CIUDAD,
+  PALABRAS_PERSONALES,
+  PALABRAS_POLITICA,
   PERFILES_SOCIALES,
   SOURCES,
   type SourceConfig,
@@ -65,25 +68,54 @@ function toIso(value?: string): string {
   return parsed.toISOString();
 }
 
-function keywordClause(): string {
-  const terms = [...KEYWORDS.principales, ...KEYWORDS.secundarias]
-    .map((term) => term.trim())
-    .filter(Boolean)
-    .map((term) => (/\s/.test(term) ? `"${term}"` : term));
+const GRUPOS_DE_BUSQUEDA = [
+  PALABRAS_PERSONALES,
+  PALABRAS_CAMPANA,
+  PALABRAS_CIUDAD,
+  PALABRAS_POLITICA,
+];
 
-  return terms.length > 0 ? `(${terms.join(' OR ')})` : '';
+function terminosDeRelevancia(): string[] {
+  return GRUPOS_DE_BUSQUEDA.flatMap((grupo) => grupo.map((termino) => termino.trim()).filter(Boolean));
 }
 
-function googleNewsUrl(dominio: string): string {
-  const keywords = keywordClause();
-  const q = keywords ? `site:${dominio} ${keywords}` : `site:${dominio}`;
+function clausulaDeTerminos(terminos: string[]): string {
+  const partes = terminos
+    .map((termino) => termino.trim())
+    .filter(Boolean)
+    .map((termino) => (/\s|@/u.test(termino) ? `"${termino}"` : termino));
+  return partes.length > 0 ? `(${partes.join(' OR ')})` : '';
+}
+
+function googleNewsUrl(dominio: string, terminos: string[]): string {
+  const clausula = clausulaDeTerminos(terminos);
+  if (!dominio.trim() || !clausula) {
+    throw new Error(`La búsqueda de ${dominio || 'un medio'} no tiene palabras clave. No se descarga el feed general.`);
+  }
+
+  const q = `site:${dominio} ${clausula}`;
   const params = new URLSearchParams({
     q,
     hl: 'es-419',
     gl: 'MX',
     ceid: 'MX:es-419',
   });
+  const consulta = params.get('q') ?? '';
+  if (!consulta.startsWith(`site:${dominio} (`) || consulta.trim() === `site:${dominio}`) {
+    throw new Error(`La consulta de ${dominio} no incluye palabras clave junto al medio.`);
+  }
+
   return `https://news.google.com/rss/search?${params.toString()}`;
+}
+
+function consultasGoogleNews(dominio: string): string[] {
+  const grupos = GRUPOS_DE_BUSQUEDA.map((grupo) => grupo.map((termino) => termino.trim()).filter(Boolean)).filter(
+    (grupo) => grupo.length > 0
+  );
+  if (grupos.length === 0) {
+    throw new Error(`Sin palabras clave para ${dominio}. No se consulta el feed general del medio.`);
+  }
+  return grupos.map((grupo) => googleNewsUrl(dominio, grupo));
 }
 
 function textoComparable(noticia: Pick<NoticiaCruda, 'titulo' | 'extracto'>): string {
@@ -93,6 +125,11 @@ function textoComparable(noticia: Pick<NoticiaCruda, 'titulo' | 'extracto'>): st
 export function coincideConExclusion(noticia: Pick<NoticiaCruda, 'titulo' | 'extracto'>): boolean {
   const texto = textoComparable(noticia);
   return EXCLUSIONES.some((termino) => texto.includes(sinAcentos(termino)));
+}
+
+export function esRelevante(noticia: Pick<NoticiaCruda, 'titulo' | 'extracto'>): boolean {
+  const texto = textoComparable(noticia);
+  return terminosDeRelevancia().some((termino) => texto.includes(sinAcentos(termino)));
 }
 
 function hostDe(url: string): string {
@@ -366,27 +403,53 @@ async function fetchSource(source: SourceConfig): Promise<NoticiaCruda[]> {
     return [];
   }
 
-  const feedUrl = source.tipo === 'rss' ? source.rssUrl?.trim() : googleNewsUrl(source.dominio);
-  if (!feedUrl) {
-    throw new Error(`La fuente ${source.nombre} no tiene rssUrl.`);
+  if (source.tipo === 'rss') {
+    const feedUrl = source.rssUrl?.trim();
+    if (!feedUrl) {
+      throw new Error(`La fuente ${source.nombre} no tiene rssUrl.`);
+    }
+    const feed = await parser.parseURL(feedUrl);
+    return feed.items
+      .map((item) => normalizeItem(item, source.nombre))
+      .filter((item): item is NoticiaCruda => item !== null);
   }
 
-  const feed = await parser.parseURL(feedUrl);
-  return feed.items
-    .map((item) => normalizeItem(item, source.nombre))
-    .filter((item): item is NoticiaCruda => item !== null);
+  const consultas = consultasGoogleNews(source.dominio);
+  const noticias: NoticiaCruda[] = [];
+  for (const feedUrl of consultas) {
+    try {
+      const feed = await parser.parseURL(feedUrl);
+      noticias.push(
+        ...feed.items
+          .map((item) => normalizeItem(item, source.nombre))
+          .filter((item): item is NoticiaCruda => item !== null)
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(`No se pudo leer ${source.nombre} con palabras clave: ${message}`);
+    }
+  }
+  return noticias;
 }
 
 function prepararNoticias(entradas: NoticiaCruda[]): NoticiaCruda[] {
   const seen = new Set<string>();
   const noticias: NoticiaCruda[] = [];
 
+  let irrelevantes = 0;
   for (const entrada of entradas) {
     if (!entrada.url || seen.has(entrada.url) || coincideConExclusion(entrada)) {
       continue;
     }
+    if (!esRelevante(entrada)) {
+      irrelevantes += 1;
+      continue;
+    }
     seen.add(entrada.url);
     noticias.push(etiquetarContenidoPropio(entrada));
+  }
+  if (irrelevantes > 0) {
+    console.info(`Se descartaron ${irrelevantes} notas sin palabras clave del monitor.`);
   }
 
   return noticias.sort((a, b) => b.fecha_publicacion.localeCompare(a.fecha_publicacion));
