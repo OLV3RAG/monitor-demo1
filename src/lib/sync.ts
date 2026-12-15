@@ -144,15 +144,14 @@ export async function runSync(): Promise<SyncSummary> {
     }
     nuevas += 1;
     const id = await guardarNoticia(noticia);
-    if (!noticia.es_alerta) {
-      continue;
-    }
-
     const enviada = await enviarAlertaTelegram({
       titulo: noticia.titulo,
       fuente: noticia.fuente,
-      motivo_alerta: noticia.motivo_alerta,
+      extracto: noticia.extracto,
+      resumen: noticia.resumen_ia,
       url: noticia.url,
+      sentimiento: noticia.sentimiento,
+      es_alerta: noticia.es_alerta,
     });
 
     if (!enviada) {

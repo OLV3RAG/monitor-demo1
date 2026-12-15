@@ -1,39 +1,88 @@
-export interface AlertaTelegram {
+import { ALERTAS_PRIORITARIAS, POSITIVAS } from '../config/monitor.config';
+
+export type NivelAviso = 'critico' | 'medio' | 'informativo';
+
+export interface AvisoTelegram {
   titulo: string;
   fuente: string;
-  motivo_alerta: string | null;
+  extracto: string;
+  resumen: string;
   url: string;
+  sentimiento: string;
+  es_alerta: boolean;
 }
+
+const NIVELES: Record<NivelAviso, string> = {
+  critico: '🔴 NIVEL CRÍTICO',
+  medio: '🟡 NIVEL MEDIO / SEGUIMIENTO',
+  informativo: '🟢 NIVEL INFORMATIVO / POSITIVO',
+};
 
 let avisoEmitido = false;
 
-export async function enviarAlertaTelegram(noticia: AlertaTelegram): Promise<boolean> {
+function sinAcentos(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function escaparHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+export function clasificarNivel(noticia: AvisoTelegram): NivelAviso {
+  const texto = sinAcentos(
+    `${noticia.titulo}\n${noticia.extracto}\n${noticia.fuente}\n${noticia.resumen}`
+  );
+  const temaSensible = ALERTAS_PRIORITARIAS.some((termino) => texto.includes(sinAcentos(termino)));
+  if (noticia.es_alerta || temaSensible) {
+    return 'critico';
+  }
+
+  const contenidoPropio = noticia.fuente.includes('Contenido propio');
+  const tonoPositivo =
+    noticia.sentimiento === 'positivo' ||
+    POSITIVAS.some((termino) => texto.includes(sinAcentos(termino)));
+  if (noticia.sentimiento !== 'negativo' && (contenidoPropio || tonoPositivo)) {
+    return 'informativo';
+  }
+
+  return 'medio';
+}
+
+function mensajeTelegram(noticia: AvisoTelegram): string {
+  const nivel = NIVELES[clasificarNivel(noticia)];
+  const resumen = noticia.resumen.trim() || noticia.extracto.trim() || 'Sin resumen.';
+  return [
+    `<b>${escaparHtml(nivel)}</b>`,
+    '',
+    `<b>Titular:</b> ${escaparHtml(noticia.titulo)}`,
+    `<b>Fuente:</b> ${escaparHtml(noticia.fuente)}`,
+    `<b>Resumen:</b> ${escaparHtml(resumen)}`,
+    `<b>Enlace:</b> ${escaparHtml(noticia.url)}`,
+  ].join('\n');
+}
+
+export async function enviarAlertaTelegram(noticia: AvisoTelegram): Promise<boolean> {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
 
   if (!token || !chatId) {
     if (!avisoEmitido) {
-      console.warn('Telegram no configurado: se omite el envío de alertas.');
+      console.warn('Telegram no configurado: se omite el envío de avisos.');
       avisoEmitido = true;
     }
     return false;
   }
-
-  const text = [
-    'Alerta de reputación',
-    '',
-    noticia.titulo,
-    `Medio: ${noticia.fuente}`,
-    `Motivo: ${noticia.motivo_alerta || 'Sin detalle'}`,
-    noticia.url,
-  ].join('\n');
 
   const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       chat_id: chatId,
-      text,
+      text: mensajeTelegram(noticia),
+      parse_mode: 'HTML',
       disable_web_page_preview: false,
     }),
   });
